@@ -1,8 +1,17 @@
 # Octra HFHE v2 Public-Artifact Audit — Final Conclusion
 
 **Commit**: `071b0e909c119de815e284b347c4bd979cb59ef3` (`071b0e9`)  
-**Date**: 2026-07-10  
-**Scope**: Public artifacts and public implementation only  
+**Date**: 2026-07-10  \
+**Scope**: Public artifacts and public implementation only  \
+**Audited artifact pins** (verified against live `octra-labs/hfhe-challenge` @ `main`):  \
+- pvac pin: `071b0e9` (matches `pvac_commit.txt` on live `main`)  \
+- `secret.ct` SHA256 `5da7f82724838bf7a8c4bd979cb59ef3...` (== `public_artifacts/SHA256SUMS`)  \
+- `pk.bin` SHA256 `1e788edff9dea19a782defae053f3757ccf5edd41cd3e24ae44e1496045e9410`  \
+- Open community PRs #1–#4 on the challenge repo are analysis tooling only (no `secret.ct`/`pk.bin` changes, no plaintext recovery); this audit reflects unmerged `main` state at the pins above.
+
+## Scope & Provenance
+
+This audit was performed against the **official challenge `main` branch** at pvac pin `071b0e9`, using the public blobs whose SHA256 sums are recorded in `public_artifacts/SHA256SUMS`. At time of writing those sums match the live `octra-labs/hfhe-challenge` repository. Four open pull requests (#1–#4) exist on the challenge repo; they add research/analysis tooling and sample data and do **not** alter the challenge `secret.ct`/`pk.bin` or the serialization source under audit. No PR demonstrates plaintext recovery. Conclusions therefore hold for the published challenge as audited.
 
 ## Executive Summary
 

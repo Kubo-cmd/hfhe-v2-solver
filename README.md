@@ -6,6 +6,8 @@ Research notes only. **Not a formal audit or security proof.**
 Scope: public artifacts + public implementation review for Octra HFHE challenge v2  
 Pin: `pvac_hfhe_cpp` commit `071b0e909c119de815e284b347c4bd979cb59ef3`
 
+Audited against live `octra-labs/hfhe-challenge` @ `main` — artifact pins and open-PR status documented in `FINAL_CONCLUSION.md` § Scope & Provenance.
+
 Challenge: https://github.com/octra-labs/hfhe-challenge  
 Wallet (target): `octC5eR9pLGKbpzTbDgHowkFt8HW7LZYb2gzehzxHamxuAZ`
 
