@@ -42,3 +42,4 @@ reduced_results_day6*.json
 # Python caches
 __pycache__/
 *.pyc
+.github/
