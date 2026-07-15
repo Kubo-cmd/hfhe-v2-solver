@@ -1,0 +1,211 @@
+### lpn.hpp prf core
+inline Fp hash_to_fp_nonzero(uint64_t lo, uint64_t hi) {
+    Fp r = fp_from_words(lo, hi & MASK63);
+    uint64_t orv = r.lo | r.hi;
+    uint64_t mask_zero = ((orv | -orv) >> 63) ^ 1;
+    mask_zero = 0u - mask_zero;
+
+    Fp one = fp_from_u64(1);
+
+    Fp out;
+    out.lo = (r.lo & ~mask_zero) | (one.lo & mask_zero);
+    out.hi = (r.hi & ~mask_zero) | (one.hi & mask_zero);
+    return out;
+}
+inline void derive_aes_key(
+    const PubKey& pk,
+    const SecKey& sk,
+    const RSeed& seed,
+    const char* dom,
+    uint8_t out_key[32],
+    uint64_t& out_nonce
+) {
+    Sha256 h;
+    h.init();
+
+    for (auto x : sk.prf_k) sha256_acc_u64(h, x);
+    sha256_acc_u64(h, pk.canon_tag);
+
+    const uint8_t* d = pk.H_digest.data();
+    h.update(d, 32);
+
+    sha256_acc_u64(h, seed.ztag);
+    sha256_acc_u64(h, seed.nonce.lo);
+    sha256_acc_u64(h, seed.nonce.hi);
+
+    uint64_t dom_hash = fnv1a_domain(dom);
+    sha256_acc_u64(h, dom_hash);
+
+    h.finish(out_key);
+    out_nonce = dom_hash ^ seed.nonce.lo;
+}
+
+inline void lpn_make_ybits(
+    const PubKey& pk,
+    const SecKey& sk,
+    const RSeed& seed,
+    const char* dom,
+    std::vector<uint64_t>& ybits
+) {
+    int t = pk.prm.lpn_t;
+    int n = pk.prm.lpn_n;
+    size_t s_words = ((size_t)n + 63) / 64;
+
+    uint8_t aes_key[32];
+    uint64_t nonce;
+    derive_aes_key(pk, sk, seed, dom, aes_key, nonce);
+
+    AesCtr256 prg;
+    prg.init(aes_key, nonce);
+
+    ybits.assign(((size_t)t + 63) / 64, 0ull);
+
+    int num = pk.prm.lpn_tau_num;
+    int den = pk.prm.lpn_tau_den;
+
+    std::vector<uint64_t> row_buf(s_words);
+
+    for (int r = 0; r < t; r++) {
+        prg.fill_u64(row_buf.data(), s_words);
+
+        uint64_t acc = 0;
+        for (size_t wi = 0; wi < s_words; ++wi) {
+            acc ^= row_buf[wi] & sk.lpn_s_bits[wi];
+        }
+        int dot = parity64(acc);
+
+        int e = (prg.bounded((uint64_t)den) < (uint64_t)num) ? 1 : 0;
+        int y = dot ^ e;
+
+        ybits[r >> 6] ^= ((uint64_t)y) << (r & 63);
+    }
+}
+
+inline Fp prf_R_core(
+    const PubKey& pk,
+    const SecKey& sk,
+    const RSeed& seed,
+    const char* dom
+) {
+    std::vector<uint64_t> ybits;
+    lpn_make_ybits(pk, sk, seed, dom, ybits);
+
+    uint8_t toep_key[32];
+    uint64_t toep_nonce;
+    derive_aes_key(pk, sk, seed, Dom::TOEP, toep_key, toep_nonce);
+    toep_nonce ^= fnv1a_domain(dom);
+
+    AesCtr256 prg;
+    prg.init(toep_key, toep_nonce);
+
+    size_t top_words = ((size_t)pk.prm.lpn_t + 127u + 63u) / 64u;
+    std::vector<uint64_t> top(top_words);
+    prg.fill_u64(top.data(), top_words);
+
+    uint64_t lo = 0;
+    uint64_t hi = 0;
+    toep_127(top, ybits, lo, hi);
+
+    return hash_to_fp_nonzero(lo, hi);
+}
+
+inline Fp prf_R(const PubKey& pk, const SecKey& sk, const RSeed& seed) {
+    Fp r1 = prf_R_core(pk, sk, seed, Dom::PRF_R1);
+    Fp r2 = prf_R_core(pk, sk, seed, Dom::PRF_R2);
+    Fp r3 = prf_R_core(pk, sk, seed, Dom::PRF_R3);
+    return fp_mul(fp_mul(r1, r2), r3);
+}
+
+inline Fp prf_R_noise(const PubKey& pk, const SecKey& sk, const RSeed& seed) {
+    Fp r1 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE1);
+    Fp r2 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE2);
+    Fp r3 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE3);
+    return fp_mul(fp_mul(r1, r2), r3);
+}
+### field.hpp reduce
+static constexpr uint64_t MASK63 = 0x7FFFFFFFFFFFFFFFULL;
+
+struct Fp {
+    uint64_t lo;
+    uint64_t hi;
+};
+
+inline Fp fp_from_u64(uint64_t x) {
+    return Fp{x, 0};
+}
+
+inline Fp fp_from_words(uint64_t lo, uint64_t hi) {
+    uint64_t extra = hi >> 63;
+    hi &= MASK63;
+
+    u128 t = (u128)lo + (u128)extra;
+    lo = (uint64_t)t;
+    hi += (uint64_t)(t >> 64);
+
+    uint64_t lo2 = lo;
+    uint64_t hi2 = hi;
+    uint64_t old_lo = lo2;
+
+    lo2 -= UINT64_MAX;
+    uint64_t br = (old_lo < UINT64_MAX);
+    hi2 = hi2 - MASK63 - br;
+
+    bool need_sub = (hi >> 63) || ((hi == MASK63) && (lo == UINT64_MAX));
+
+    if (need_sub) {
+        return Fp{lo2, hi2};
+    }
+    return Fp{lo, hi};
+}
+inline Fp fp_reduce256(uint64_t z0, uint64_t z1, uint64_t z2, uint64_t z3) {
+    uint64_t L0 = z0;
+    uint64_t L1 = z1 & MASK63;
+
+    uint64_t H0 = (z1 >> 63) | (z2 << 1);
+    uint64_t H1 = (z2 >> 63) | (z3 << 1);
+    uint64_t H2 = (z3 >> 63);
+
+    u128 t0 = (u128)L0 + (u128)H0;
+    uint64_t x0 = (uint64_t)t0;
+    uint64_t c0 = (uint64_t)(t0 >> 64);
+
+    u128 t1 = (u128)L1 + (u128)H1 + (u128)c0;
+    uint64_t x1 = (uint64_t)t1;
+    uint64_t c1 = (uint64_t)(t1 >> 64);
+
+    uint64_t x2 = H2 + c1;
+
+    uint64_t YL0 = x0;
+    uint64_t YL1 = x1 & MASK63;
+    uint64_t YH0 = (x1 >> 63) | (x2 << 1);
+
+    u128 s0 = (u128)YL0 + (u128)YH0;
+    uint64_t y0 = (uint64_t)s0;
+    uint64_t cy = (uint64_t)(s0 >> 64);
+    uint64_t y1 = YL1 + cy;
+
+    return fp_from_words(y0, y1);
+}
+
+inline Fp fp_mul(const Fp& a, const Fp& b) {
+    uint64_t z0, z1, z2, z3;
+    mul128x128(a.lo, a.hi, b.lo, b.hi, z0, z1, z2, z3);
+    return fp_reduce256(z0, z1, z2, z3);
+}
+
+inline Fp fp_pow_u64(Fp a, uint64_t e) {
+    Fp r = fp_from_u64(1);
+
+    while (e) {
+        if (e & 1) {
+            r = fp_mul(r, a);
+        }
+        a = fp_mul(a, a);
+        e >>= 1;
+    }
+
+    return r;
+}
+
+inline Fp fp_inv_ct(const Fp& a) {
+    constexpr int W = 5;

@@ -1,0 +1,20 @@
+name: Audit Verification
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Confirm public artifacts present
+        run: |
+          test -f public_artifacts/secret.ct
+          test -f public_artifacts/pk.bin
+          test -f public_artifacts/params.json
+
+      - name: Run no-compile public verification
+        run: python3 verify_audit.py --skip-phase1-bin

@@ -1,0 +1,44 @@
+# LYTA HFHE v2 audit — repo hygiene
+# Keep sources + reports. Exclude local build artifacts and debug symbols.
+
+# Build outputs (compiled probe binaries) — match anywhere in tree
+*.o
+**/probe1_sk_delta_bias
+**/probe2_malformed_struct
+**/probe2b_malformed
+**/probe2c_malformed
+**/probe3_wallet_kdf
+**/probe4_multi_ct
+**/prf_diff_probe
+**/prf_n20k
+**/phase1_triage
+**/day8_struct_ubsan
+**/test_rcom_closure
+**/public_audit
+**/residual_all
+**/research
+**/analyze
+**/impl_audit
+**/inspect_artifacts
+**/inspect_ground_truth
+**/inspect_pk
+**/vector_a
+**/vector_b
+**/pc_weak
+**/r2_attack
+**/r2_check
+**/day1_deser_fuzz
+**/day1_san_harness
+**/day2_structured_fuzz
+
+# Debug symbols
+*.dSYM/
+
+# Local run output (not part of the audit)
+*.out
+day6_scan.log
+reduced_results_day6*.json
+
+# Python caches
+__pycache__/
+*.pyc

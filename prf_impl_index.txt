@@ -1,0 +1,46 @@
+===== prf_impl excerpts =====
+33:inline Fp hash_to_fp_nonzero(uint64_t lo, uint64_t hi) {
+307:inline void derive_aes_key(
+335:inline void lpn_make_ybits(
+348:    derive_aes_key(pk, sk, seed, dom, aes_key, nonce);
+376:inline Fp prf_R_core(
+383:    lpn_make_ybits(pk, sk, seed, dom, ybits);
+387:    derive_aes_key(pk, sk, seed, Dom::TOEP, toep_key, toep_nonce);
+401:    return hash_to_fp_nonzero(lo, hi);
+404:inline Fp prf_R(const PubKey& pk, const SecKey& sk, const RSeed& seed) {
+405:    Fp r1 = prf_R_core(pk, sk, seed, Dom::PRF_R1);
+406:    Fp r2 = prf_R_core(pk, sk, seed, Dom::PRF_R2);
+407:    Fp r3 = prf_R_core(pk, sk, seed, Dom::PRF_R3);
+411:inline Fp prf_R_noise(const PubKey& pk, const SecKey& sk, const RSeed& seed) {
+412:    Fp r1 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE1);
+413:    Fp r2 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE2);
+414:    Fp r3 = prf_R_core(pk, sk, seed, Dom::PRF_NOISE3);
+===== matmul/toeplitz =====
+include/pvac/crypto/toeplitz.hpp:22:inline void gf2_conv_scalar(
+include/pvac/crypto/toeplitz.hpp:52:inline void gf2_conv_clmul(
+include/pvac/crypto/toeplitz.hpp:87:inline void gf2_conv_pmull(
+include/pvac/crypto/toeplitz.hpp:121:inline void toep_127_scalar(
+include/pvac/crypto/toeplitz.hpp:128:    gf2_conv_scalar(ybits, top, R);
+include/pvac/crypto/toeplitz.hpp:144:inline void toep_127_clmul(
+include/pvac/crypto/toeplitz.hpp:151:    gf2_conv_clmul(ybits, top, R);
+include/pvac/crypto/toeplitz.hpp:169:inline void toep_127_pmull(
+include/pvac/crypto/toeplitz.hpp:176:    gf2_conv_pmull(ybits, top, R);
+include/pvac/crypto/toeplitz.hpp:207:    cands.push_back(&toep_127_clmul);
+include/pvac/crypto/toeplitz.hpp:212:    cands.push_back(&toep_127_pmull);
+include/pvac/crypto/toeplitz.hpp:216:    cands.push_back(&toep_127_scalar);
+include/pvac/crypto/toeplitz.hpp:259:inline void toep_127(
+include/pvac/crypto/matrix.hpp:225:inline void gen_H(PubKey & pk) {
+===== mod reduce =====
+15:static constexpr uint64_t MASK63 = 0x7FFFFFFFFFFFFFFFULL;
+26:inline Fp fp_from_words(uint64_t lo, uint64_t hi) {
+28:    hi &= MASK63;
+40:    hi2 = hi2 - MASK63 - br;
+42:    bool need_sub = (hi >> 63) || ((hi == MASK63) && (lo == UINT64_MAX));
+55:    return fp_from_words(lo, (uint64_t)t1);
+60:    u128 Phi = (u128)MASK63;
+66:    return fp_from_words(lo, (uint64_t)t1);
+179:inline Fp fp_reduce256(uint64_t z0, uint64_t z1, uint64_t z2, uint64_t z3) {
+181:    uint64_t L1 = z1 & MASK63;
+198:    uint64_t YL1 = x1 & MASK63;
+206:    return fp_from_words(y0, y1);
+212:    return fp_reduce256(z0, z1, z2, z3);
