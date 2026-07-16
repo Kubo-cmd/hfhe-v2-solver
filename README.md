@@ -1,7 +1,5 @@
 # Octra HFHE v2 — Public Artifact Audit Notes
 
-![Audit Verification](https://github.com/Kubo-cmd/hfhe-v2-solver/actions/workflows/verify.yml/badge.svg)
-
 Research notes only. **Not a formal audit or security proof.**  
 Scope: public artifacts + public implementation review for Octra HFHE challenge v2  
 Pin: `pvac_hfhe_cpp` commit `071b0e909c119de815e284b347c4bd979cb59ef3`
@@ -68,12 +66,7 @@ Enforces: public wire has no `R_com` field after deserialize; PC present; wrap e
 | `THREAT_MODEL.md` | In/out of scope |
 | `LIMITATIONS.md` | Disclaimers |
 | `test_rcom_closure.cpp` | v1-fix regression |
-| `.github/workflows/verify.yml` | CI badge runner |
 | `requirements.txt` | Empty (stdlib only) |
-
-## Tweet-safe claim language
-
-Use the wording in `THREAT_MODEL.md` § Verified Claims. Do not claim unconditional security.
 
 ## License / attribution
 
