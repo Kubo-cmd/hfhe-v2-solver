@@ -55,7 +55,7 @@ No practical public-only plaintext recovery was identified. Challenge v2 success
 - week_binary/DAY3_LOG.md
 - week_binary/DAY4_LOG.md
 - FINAL_CONCLUSION.md
-- /Users/test/Octra/HFHE_BINARY_HUNT_20260710.md  (external: local hunt notes, not in this repo)
+- ~/Octra/HFHE_BINARY_HUNT_20260710.md  (external: local hunt notes, not in this repo)
 - /tmp/prf_n20k.out (N=20000 full run)  (external: local run output)
 - Octra co-author repo: octra-hfhe-v2-security-assessment/tools/invariant-discovery/reduced_results_day4.json
 - Octra co-author repo: octra-hfhe-v2-security-assessment/tools/invariant-discovery/production_results_day5.json

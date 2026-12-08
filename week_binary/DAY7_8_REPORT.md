@@ -75,7 +75,7 @@ VERDICT: no sk-specific delta bias. No linear equations on sk bits extractable
 
 ## Day 8 — Release-build validation (UBSan at -O3)
 File: `day8_struct_ubsan` (build of hfhe_v2_structural_audit.cpp @ -O3 -fsanitize=undefined)
-Target: LIVE artifact (local: /Users/test/hfhe-challenge — not shipped; rebuild from octra-labs/hfhe-challenge)
+Target: LIVE artifact (local: ~/hfhe-challenge — not shipped; rebuild from octra-labs/hfhe-challenge)
 Results (exit 0, ZERO UBSan errors):
   layers.total=44 base=44 prod=0  empty_PC=0 repeated_seed=0 repeated_nonce=0
   ztag_mismatch=0 repeated_PC=0
