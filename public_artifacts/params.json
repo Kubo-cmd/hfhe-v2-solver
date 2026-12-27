@@ -20,5 +20,8 @@
   "lpn_n": 4096,
   "lpn_t": 16384,
   "lpn_tau_num": 1,
-  "lpn_tau_den": 8
+  "lpn_tau_den": 8,
+  "_field_descriptions": {
+    "depth_slope_bits": "FHE noise-growth slope per circuit depth level, in bits (not a mathematical slope/derivative). Default: 16."
+  }
 }

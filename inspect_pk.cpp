@@ -19,7 +19,7 @@ int main() {
               << "err_wt=" << pk.prm.err_wt << "\n"
               << "noise_entropy_bits=" << pk.prm.noise_entropy_bits << "\n"
               << "tuple2_fraction=" << pk.prm.tuple2_fraction << "\n"
-              << "depth_slope_bits=" << pk.prm.depth_slope_bits << "\n"
+              << "depth_slope_bits=" << pk.prm.depth_slope_bits << " // FHE noise-growth slope per depth (bits, not math slope)\n"
               << "edge_budget=" << pk.prm.edge_budget << "\n"
               << "lpn_n=" << pk.prm.lpn_n << "\n"
               << "lpn_t=" << pk.prm.lpn_t << "\n"
