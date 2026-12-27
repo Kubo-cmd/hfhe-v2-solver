@@ -252,6 +252,9 @@ inline void validate_pubkey_structure(const pvac::PubKey& pk) {
     }
 }
 
+// depth_slope_bits: floating-point parameter controlling the per-depth noise
+// growth slope in the FHE scheme (not a mathematical slope/derivative).
+// Stored as f64; default 16.0 corresponds to 16 bits of slope resolution.
 inline void write_params(Writer& w, const pvac::Params& prm) {
     w.i32(prm.B);
     w.i32(prm.m_bits);
@@ -261,7 +264,7 @@ inline void write_params(Writer& w, const pvac::Params& prm) {
     w.i32(prm.err_wt);
     w.f64(prm.noise_entropy_bits);
     w.f64(prm.tuple2_fraction);
-    w.f64(prm.depth_slope_bits);
+    w.f64(prm.depth_slope_bits);  // FHE noise-growth slope per circuit depth (bits)
     w.u64(prm.edge_budget);
     w.i32(prm.lpn_n);
     w.i32(prm.lpn_t);

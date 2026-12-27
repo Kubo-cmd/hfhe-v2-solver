@@ -274,7 +274,7 @@ void write_params(const Params& p, const fs::path& path) {
       << "  \"err_wt\": " << p.err_wt << ",\n"
       << "  \"noise_entropy_bits\": " << p.noise_entropy_bits << ",\n"
       << "  \"tuple2_fraction\": " << p.tuple2_fraction << ",\n"
-      << "  \"depth_slope_bits\": " << p.depth_slope_bits << ",\n"
+      << "  \"depth_slope_bits\": " << p.depth_slope_bits << ", // FHE noise-growth slope per depth (bits)\n"
       << "  \"edge_budget\": " << p.edge_budget << ",\n"
       << "  \"lpn_n\": " << p.lpn_n << ",\n"
       << "  \"lpn_t\": " << p.lpn_t << ",\n"
